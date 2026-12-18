@@ -30,7 +30,7 @@ echo '  Choice "HyphLocale/Default hyphenation rules for language" ""'
     LOCATION=""
     GRADE=""
     DISPLAY_NAME=""
-    display_name=$(grep ^#-display-name: "$i" | cut -d ' ' -f 2-)
+    display_name=$(grep ^#-display-name: "$i" | cut -d ' ' -f 2- | tr -d '\r')
     if [ -n "$display_name" ]; then
       # Table provides a display name, neat
       DISPLAY_NAME=$display_name
@@ -215,8 +215,8 @@ echo '  Choice "HyphLocale/Default hyphenation rules for language" ""'
 	"zh-hk")	LANGUAGE=Chinese LOCATION="Hong Kong" TYPE="grade 1" ;;
 	"zh-tw")	LANGUAGE=Chinese LOCATION="Taiwan" TYPE="grade 1" ;;
 	"zh-chn")	LANGUAGE=Chinese LOCATION="China" TYPE="grade 1" ;;
-	*)		locale=$(grep -e '^#+\(locale\|region\):' "$i" | cut -d ':' -f 2-)
-			language=$(grep ^#+language: "$i" | cut -d ':' -f 2-)
+	*)		locale=$(grep -e '^#+\(locale\|region\):' "$i" | cut -d ':' -f 2- | tr -d '\r')
+			language=$(grep ^#+language: "$i" | cut -d ':' -f 2- | tr -d '\r')
 			if [ -n "$locale" ]; then
 			  LANGUAGE="$locale"
 			elif [ -n "$language" ]; then
@@ -274,6 +274,12 @@ do
 	[ -n "$LOCATION" ] && DESC="$LOCATION $DESC"
 	[ -n "$LANGUAGE" ] && DESC="$LANGUAGE $DESC"
 	[ -n "$DISPLAY_NAME" ] && DESC="$DISPLAY_NAME ($file)"
+	# PPD translation strings can have at most 80 bytes, otherwise CUPS
+	# cannot load the PPD. Drop the file name first, then cut.
+	if [ $(printf %s "$DESC" | wc -c) -gt 80 ]; then
+		DESC=${DESC% ($file)}
+		DESC=$(printf %s "$DESC" | cut -b 1-80 | iconv -c -f UTF-8 -t UTF-8)
+	fi
 	echo "  Choice \"$file/$DESC\" \"\""
 done
 )
