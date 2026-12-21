@@ -46,6 +46,7 @@ driver/index/index.sh
 driver/index/indexv[34].sh
 driver/index/textbrftoindexv3
 filter/brftopagedbrf
+filter/brftoubrl
 filter/cups-braille.sh
 filter/imagetobrf
 filter/liblouis1.defs.gen

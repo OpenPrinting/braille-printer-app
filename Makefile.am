@@ -200,6 +200,7 @@ nodist_pkgfilter_SCRIPTS = \
 	filter/vectortobrf \
 	filter/texttobrf \
 	filter/brftopagedbrf \
+	filter/brftoubrl \
 	$(musicxmlscripts)
 endif
 
