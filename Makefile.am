@@ -29,12 +29,14 @@ bin_PROGRAMS = brf-printer-app
 brf_printer_app_SOURCES = \
 	braille-printer-app/brf-printer-app.c \
 	braille-printer-app/brf-converts.c \
+	braille-printer-app/brf-text.c \
 	braille-printer-app/generic-brf.c
 
 brf_printer_app_CFLAGS = \
 	$(CUPS_CFLAGS) \
 	$(LIBCUPSFILTERS_CFLAGS) \
 	$(PAPPL_CFLAGS) \
+	$(LIBLOUIS_CFLAGS) \
 	$(LIBLOUISUTDML_CFLAGS) \
 	$(LIBMAGIC_CFLAGS)
 
@@ -42,6 +44,7 @@ brf_printer_app_LDFLAGS = \
 	$(CUPS_LIBS) \
 	$(LIBCUPSFILTERS_LIBS) \
 	$(PAPPL_LIBS) \
+	$(LIBLOUIS_LIBS) \
 	$(LIBLOUISUTDML_LIBS) \
 	$(LIBMAGIC_LIBS)
 

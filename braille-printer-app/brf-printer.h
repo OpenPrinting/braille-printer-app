@@ -44,3 +44,5 @@ typedef struct brf_print_filter_function_data_s
 } brf_print_filter_function_data_t;
 
 extern brf_spooling_conversion_t converts[];
+
+extern bool brf_text_filter(pappl_job_t *job, pappl_device_t *device, void *cbdata);
