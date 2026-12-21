@@ -249,6 +249,7 @@ AC_CONFIG_FILES([
 	filter/imagetobrf
 	filter/texttobrf
 	filter/brftopagedbrf
+	filter/brftoubrl
 	filter/vectortopdf
 	filter/vectortobrf
 	${MUSICXML_FILTER}

@@ -1,0 +1,30 @@
+#!/bin/bash
+
+#
+# Licensed under Apache License v2.0.  See the file "LICENSE" for more
+# information.
+#
+
+# Convert BRF (North American Braille ASCII) into Unicode braille (UTF-8).
+
+# Make sure we have enough options
+if [ $# != 5 -a $# != 6 ]; then
+  echo "ERROR: $0 jobid user name nb options [filename]" >&2
+  exit 1
+fi
+
+FILE=$6
+
+if ! iconv -f BRF -t UTF-8 < /dev/null > /dev/null 2>&1
+then
+  echo "ERROR: iconv does not support the BRF charset" >&2
+  exit 1
+fi
+
+# BRF is case-insensitive, but iconv only accepts the upper-case forms
+if [ -z "$FILE" ]
+then
+  cat
+else
+  cat "$FILE"
+fi | tr 'a-z`{|}~' 'A-Z@[\\]^' | iconv -f BRF -t UTF-8
