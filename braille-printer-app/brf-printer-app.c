@@ -18,7 +18,6 @@
 #include <string.h>
 #include <strings.h>
 
-#include <cups/backend.h>
 #include <cups/ipp.h>
 #include <cupsfilters/log.h>
 #include <cupsfilters/filter.h>
@@ -32,7 +31,7 @@
 
 #include "brf-printer.h"
 
-static bool BRFFilterCB(pappl_job_t *job, pappl_device_t *device, void *cbdata);
+static bool BRFFilterCB(pappl_job_t *job, BRF_DOC_OPTIONS_ARG pappl_device_t *device, void *cbdata);
 
 static int brf_print_filter_function(int inputfd, int outputfd, int inputseekable, cf_filter_data_t *data, void *parameters);
 
@@ -46,7 +45,7 @@ static const char *mime_cb(const unsigned char *header, size_t headersize, void 
 
 static bool printer_cb(const char *device_info, const char *device_uri, const char *device_id, pappl_system_t *system);
 
-static pappl_system_t *system_cb(int num_options, cups_option_t *options, void *data);
+static pappl_system_t *system_cb(brf_num_options_t num_options, cups_option_t *options, void *data);
 static int create_brf_printer(pappl_system_t *system);
 
 static int brf_JobIsCanceled(void *data);
@@ -470,7 +469,7 @@ printer_cb(const char *device_info, // I - Device information
 
 static pappl_system_t * // O - System object
 system_cb(
-    int num_options,        // I - Number options
+    brf_num_options_t num_options, // I - Number options
     cups_option_t *options, // I - Options
     void *data)             // I - Callback data (unused)
 {
@@ -660,6 +659,7 @@ int create_brf_printer(pappl_system_t *system)
 bool // O - `true` on success, `false` on failure
 BRFFilterCB(
     pappl_job_t *job,       // I - Job
+    BRF_DOC_OPTIONS_ARG     // I - Document number and options (PAPPL 2.x)
     pappl_device_t *device, // I - Output device
     void *cbdata)           // I - Callback data (not used)
 {
@@ -680,7 +680,7 @@ BRFFilterCB(
 
   bool ret = false;    // Return value
 
-  pappl_pr_options_t *job_options = papplJobCreatePrintOptions(job, INT_MAX, 0);
+  pappl_pr_options_t *job_options = brfJobCreatePrintOptions(job, INT_MAX, 0);
 
   pappl_printer_t *printer = papplJobGetPrinter(job);
   const char *device_uri = papplPrinterGetDeviceURI(printer);
@@ -798,7 +798,7 @@ BRFFilterCB(
   filter_data->iscanceleddata = job;
 
   // Open the input file...
-  filename = papplJobGetFilename(job);
+  filename = brfJobGetFilename(job);
   papplLogJob(job, PAPPL_LOGLEVEL_DEBUG, "Opening input file: %s", filename);
   if ((fd = open(filename, O_RDONLY)) < 0)
   {
@@ -809,10 +809,14 @@ BRFFilterCB(
   papplLogJob(job, PAPPL_LOGLEVEL_DEBUG, "Input file opened successfully");
 
   // Set up filter function chain
+#if CUPS_VERSION_MAJOR >= 3
+  chain = cupsArrayNew(NULL, NULL, NULL, 0, NULL, NULL);
+#else
   chain = cupsArrayNew(NULL, NULL);
+#endif
 
   // Get input file format
-  informat = papplJobGetFormat(job);
+  informat = brfJobGetFormat(job);
   papplLogJob(job, PAPPL_LOGLEVEL_DEBUG, "Input file format: %s", informat);
 
   const char *currentFormat = informat;

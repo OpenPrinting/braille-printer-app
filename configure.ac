@@ -61,6 +61,13 @@ PKG_PROG_PKG_CONFIG([0.20])
 AM_GNU_GETTEXT_VERSION([0.18.3])
 AM_GNU_GETTEXT([external])
 
+# ===================
+# Classic CUPS driver
+# ===================
+AC_ARG_ENABLE(cups-driver, AS_HELP_STRING([--disable-cups-driver],[do not install the classic CUPS driver (PPD generators, backend, MIME rules); the filters then only serve the Printer Application and go to PREFIX/lib/braille-printer-app]),
+	      enable_cups_driver=$enableval,enable_cups_driver=yes)
+AM_CONDITIONAL(ENABLE_CUPS_DRIVER, test "x$enable_cups_driver" = xyes)
+
 # ================================
 # Find CUPS internals (no pc file)
 # ================================
@@ -70,6 +77,7 @@ AC_ARG_WITH([cups-config],
 	[with_cups_config=system]
 )
 
+AS_IF([test "x$enable_cups_driver" = xyes], [
 AS_IF([test "x$with_cups_config" != "xsystem"], [
 	CUPSCONFIG=$with_cups_config
 ], [
@@ -102,12 +110,23 @@ AS_IF([test -z "$CUPSCONFIG" -o "$CUPSCONFIG" = no ], [
 	AC_DEFINE_UNQUOTED(CUPS_SERVERBIN, "$CUPS_SERVERBIN", [Path to CUPS binaries dir])
 	AC_SUBST(CUPS_SERVERBIN)
 ])
+], [
+	# Printer Application only: no CUPS daemon or directories needed,
+	# build against libcups3 if available, otherwise libcups2
+	PKG_CHECK_MODULES([CUPS], [cups3], [
+		CUPS_VERSION=`$PKG_CONFIG --modversion cups3`
+	], [
+		PKG_CHECK_MODULES([CUPS], [cups])
+		CUPS_VERSION=`$PKG_CONFIG --modversion cups`
+	])
+])
 
 PKG_CHECK_MODULES([LIBCUPSFILTERS], [libcupsfilters])
 if ! $PKG_CONFIG --atleast-version 2.0 libcupsfilters ; then
 	AC_MSG_ERROR([libcupsfilters needs to be at least version 2.0])
 fi
-PKG_CHECK_MODULES([PAPPL], [pappl])
+# PAPPL 2.x (libcups3) installs as pappl2
+PKG_CHECK_MODULES([PAPPL], [pappl2], [], [PKG_CHECK_MODULES([PAPPL], [pappl])])
 
 # ======================
 # Check system functions
@@ -204,9 +223,6 @@ PKG_CHECK_MODULES([LIBLOUISUTDML], [liblouisutdml], [
 # ===================
 # Classic CUPS driver
 # ===================
-AC_ARG_ENABLE(cups-driver, AS_HELP_STRING([--disable-cups-driver],[do not install the classic CUPS driver (PPD generators, backend, MIME rules); the filters then only serve the Printer Application and go to PREFIX/lib/braille-printer-app]),
-	      enable_cups_driver=$enableval,enable_cups_driver=yes)
-AM_CONDITIONAL(ENABLE_CUPS_DRIVER, test "x$enable_cups_driver" = xyes)
 if test "x$enable_cups_driver" = xyes; then
 	braille_filterdir="$CUPS_SERVERBIN/filter"
 	braille_datadir="$CUPS_DATADIR/braille"

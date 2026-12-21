@@ -16,7 +16,7 @@
 
 // Local functions...
 
-static bool brf_gen_printfile(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device);
+static bool brf_gen_printfile(pappl_job_t *job, BRF_DOC_ARG pappl_pr_options_t *options, pappl_device_t *device);
 static bool brf_gen_rendjob(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device);
 static bool brf_gen_rendpage(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device, unsigned page);
 static bool brf_gen_rstartjob(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device);
@@ -95,6 +95,7 @@ brf_gen(
 static bool // O - `true` on success, `false` on failure
 brf_gen_printfile(
     pappl_job_t *job,            // I - Job
+    BRF_DOC_ARG                  // I - Document number (PAPPL 2.x)
     pappl_pr_options_t *options, // I - Job options
     pappl_device_t *device)      // I - Output device
 {
@@ -105,9 +106,9 @@ brf_gen_printfile(
   // Copy the raw file...
   papplJobSetImpressions(job, 1);
 
-  if ((fd = open(papplJobGetFilename(job), O_RDONLY)) < 0)
+  if ((fd = open(brfJobGetFilename(job), O_RDONLY)) < 0)
   {
-    papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Unable to open print file '%s': %s", papplJobGetFilename(job), strerror(errno));
+    papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Unable to open print file '%s': %s", brfJobGetFilename(job), strerror(errno));
     return (false);
   }
 

@@ -14,6 +14,26 @@
 
 #define brf_MIMETYPE "application/vnd.cups-brf"
 
+// PAPPL 2.x (libcups3) passes the document number to the print callbacks
+// and renamed a few functions
+#if defined(PAPPL_API_VERSION_MAJOR) && PAPPL_API_VERSION_MAJOR >= 2
+#  define BRF_DOC_ARG int doc_number,
+#  define BRF_DOC_OPTIONS_ARG int doc_number, pappl_pr_options_t *doc_options,
+#  define brfJobGetFilename(job) papplJobGetDocumentFilename(job, doc_number)
+#  define brfJobGetFormat(job) papplJobGetDocumentFormat(job, doc_number)
+#  define brfJobCreatePrintOptions(job, num_pages, color) papplJobCreatePrintOptions(job, doc_number, num_pages, color)
+#  define papplCopyString cupsCopyString
+#  define PAPPL_PWG_RASTER_TYPE_BLACK_1 PAPPL_RASTER_TYPE_BLACK_1
+typedef size_t brf_num_options_t;
+#else
+#  define BRF_DOC_ARG
+#  define BRF_DOC_OPTIONS_ARG
+#  define brfJobGetFilename(job) papplJobGetFilename(job)
+#  define brfJobGetFormat(job) papplJobGetFormat(job)
+#  define brfJobCreatePrintOptions(job, num_pages, color) papplJobCreatePrintOptions(job, num_pages, color)
+typedef int brf_num_options_t;
+#endif
+
 extern bool brf_gen(pappl_system_t *system, const char *driver_name, const char *device_uri, const char *device_id, pappl_pr_driver_data_t *data, ipp_t **attrs, void *cbdata);
 
 typedef struct brf_spooling_conversion_s
