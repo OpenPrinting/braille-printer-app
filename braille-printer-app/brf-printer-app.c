@@ -361,9 +361,13 @@ driver_cb(
 
 void BRFSetup(pappl_system_t *system, brf_printer_app_global_data_t *global_data)
 {
+  // Plain text is translated natively with liblouis
+  papplSystemAddMIMEFilter(system, "text/plain", brf_MIMETYPE, brf_text_filter, global_data);
+
   for (int i = 0; converts[i].srctype != NULL; i++)
   {
-    papplSystemAddMIMEFilter(system, converts[i].srctype, brf_MIMETYPE, BRFFilterCB, global_data);
+    if (strcmp(converts[i].srctype, "text/plain"))
+      papplSystemAddMIMEFilter(system, converts[i].srctype, brf_MIMETYPE, BRFFilterCB, global_data);
   }
 }
 
