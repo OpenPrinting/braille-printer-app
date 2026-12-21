@@ -17,7 +17,7 @@ NB=$4
 OPTIONS=$5
 FILE=$6
 
-. @CUPS_DATADIR@/braille/cups-braille.sh
+. @BRAILLE_DATADIR@/cups-braille.sh
 
 ####################
 # Liblouis options #

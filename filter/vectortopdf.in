@@ -38,7 +38,7 @@ else
   cat "$FILE" > "$FILE_FORMAT"
 fi
 
-. @CUPS_DATADIR@/braille/cups-braille.sh
+. @BRAILLE_DATADIR@/cups-braille.sh
 
 checkTool inkscape inkscape "embossing ${INPUT_FORMAT} vector images"
 

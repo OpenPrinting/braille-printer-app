@@ -9,12 +9,13 @@
 // information.
 //
 
+#include "config.h"
 #include <cupsfilters/filter.h>
 #include "brf-printer.h"
 
 static cf_filter_external_t texttobrf_filter = {
 
-    .filter = "/usr/lib/cups/filter/texttobrf",
+    .filter = BRAILLE_FILTERDIR "/texttobrf",
     .envp =  (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=text/plain",
@@ -26,7 +27,7 @@ static cf_filter_external_t texttobrf_filter = {
 
 static cf_filter_external_t brftopagedbrf_filter = {
 
-    .filter = "/usr/lib/cups/filter/brftopagedbrf",
+    .filter = BRAILLE_FILTERDIR "/brftopagedbrf",
     .envp =   (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=application/vnd.cups-brf",
@@ -36,7 +37,7 @@ static cf_filter_external_t brftopagedbrf_filter = {
 
 static cf_filter_external_t imagetobrf_filter = {
 
-    .filter = "/usr/lib/cups/filter/imagetobrf",
+    .filter = BRAILLE_FILTERDIR "/imagetobrf",
     .envp =   (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=image/jpeg",
@@ -46,7 +47,7 @@ static cf_filter_external_t imagetobrf_filter = {
 
 static cf_filter_external_t imagetoubrl_filter = {
 
-    .filter = "/usr/lib/cups/filter/imagetoubrl",
+    .filter = BRAILLE_FILTERDIR "/imagetoubrl",
     .envp = (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=image/jpeg",
@@ -57,7 +58,7 @@ static cf_filter_external_t imagetoubrl_filter = {
 
 static cf_filter_external_t svgtopdf_filter = {
 
-    .filter = "/usr/lib/cups/filter/svgtopdf",
+    .filter = BRAILLE_FILTERDIR "/svgtopdf",
     .envp = (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=image/svg",
@@ -67,7 +68,7 @@ static cf_filter_external_t svgtopdf_filter = {
 
 static cf_filter_external_t xfigtopdf_filter = {
 
-    .filter = "/usr/lib/cups/filter/xfigtopdf",
+    .filter = BRAILLE_FILTERDIR "/xfigtopdf",
     .envp = (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=application/x-xfig",
@@ -77,7 +78,7 @@ static cf_filter_external_t xfigtopdf_filter = {
 
 static cf_filter_external_t wmftopdf_filter = {
 
-    .filter = "/usr/lib/cups/filter/wmftopdf",
+    .filter = BRAILLE_FILTERDIR "/wmftopdf",
     .envp = (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=image/x-wmf",
@@ -87,7 +88,7 @@ static cf_filter_external_t wmftopdf_filter = {
 
 static cf_filter_external_t emftopdf_filter = {
 
-    .filter = "/usr/lib/cups/filter/emftopdf",
+    .filter = BRAILLE_FILTERDIR "/emftopdf",
     .envp = (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=image/emf",
@@ -97,7 +98,7 @@ static cf_filter_external_t emftopdf_filter = {
 
 static cf_filter_external_t cgmtopdf_filter = {
 
-    .filter = "/usr/lib/cups/filter/cgmtopdf",
+    .filter = BRAILLE_FILTERDIR "/cgmtopdf",
     .envp = (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=image/cgm",
@@ -108,7 +109,7 @@ static cf_filter_external_t cgmtopdf_filter = {
 
 static cf_filter_external_t cmxtopdf_filter = {
 
-    .filter = "/usr/lib/cups/filter/cmxtopdf",
+    .filter = BRAILLE_FILTERDIR "/cmxtopdf",
     .envp = (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=image/x-cmx",
@@ -119,7 +120,7 @@ static cf_filter_external_t cmxtopdf_filter = {
 
 static cf_filter_external_t vectortobrf_filter = {
 
-    .filter = "/usr/lib/cups/filter/vectortobrf",
+    .filter = BRAILLE_FILTERDIR "/vectortobrf",
     .envp = (char *[]) {
             "PPD=/dev/null",
             "CONTENT_TYPE=image/vnd.cups-pdf",
@@ -130,7 +131,7 @@ static cf_filter_external_t vectortobrf_filter = {
 
 static cf_filter_external_t vectortoubrl_filter = {
 
-    .filter = "/usr/lib/cups/filter/vectortoubrl",
+    .filter = BRAILLE_FILTERDIR "/vectortoubrl",
     .envp = (char *[]) {
            "PPD=/dev/null",
             "CONTENT_TYPE=image/vnd.cups-pdf",

@@ -201,6 +201,22 @@ PKG_CHECK_MODULES([LIBLOUISUTDML], [liblouisutdml], [
 	AC_DEFINE([HAVE_LIBLOUISUTDML], [1], [Define to 1 if you have the liblouisutdml library.])
 ])
 
+# ===================
+# Classic CUPS driver
+# ===================
+AC_ARG_ENABLE(cups-driver, AS_HELP_STRING([--disable-cups-driver],[do not install the classic CUPS driver (PPD generators, backend, MIME rules); the filters then only serve the Printer Application and go to PREFIX/lib/braille-printer-app]),
+	      enable_cups_driver=$enableval,enable_cups_driver=yes)
+AM_CONDITIONAL(ENABLE_CUPS_DRIVER, test "x$enable_cups_driver" = xyes)
+if test "x$enable_cups_driver" = xyes; then
+	braille_filterdir="$CUPS_SERVERBIN/filter"
+	braille_datadir="$CUPS_DATADIR/braille"
+else
+	braille_filterdir='${prefix}/lib/braille-printer-app'
+	braille_datadir='${datadir}/braille-printer-app'
+fi
+AC_DEFINE_DIR([BRAILLE_FILTERDIR], [braille_filterdir], [Directory of the Braille filters])
+AC_DEFINE_DIR([BRAILLE_DATADIR], [braille_datadir], [Directory of the Braille filter helper scripts])
+
 # ================
 # musicxml support
 # ================
@@ -273,6 +289,8 @@ Environment settings:
 	LDFLAGS:                                   ${LDFLAGS}
 Build configuration:
 	cups-config:     ${with_cups_config}
+	cups driver:     ${enable_cups_driver}
+	filter dir:      ${BRAILLE_FILTERDIR}
 	braille:	 ${enable_braille}
 	braille tables:  ${TABLESDIR}
 	musicxml support:  ${enable_musicxml}

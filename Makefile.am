@@ -70,7 +70,9 @@ pkgbackenddir = $(CUPS_SERVERBIN)/backend
 pkgbackend_PROGRAMS =
 
 if ENABLE_BRAILLE
+if ENABLE_CUPS_DRIVER
 pkgbackend_PROGRAMS += cups-brf
+endif
 endif
 
 cups_brf_SOURCES = \
@@ -81,7 +83,7 @@ cups_brf_SOURCES = \
 # =======
 
 pkgfilter_PROGRAMS =
-pkgfilterdir = $(CUPS_SERVERBIN)/filter
+pkgfilterdir = $(BRAILLE_FILTERDIR)
 
 # =======
 # Drivers
@@ -96,7 +98,9 @@ brldrvfiles = \
 	drv/indexv3.drv \
 	drv/indexv4.drv
 if ENABLE_BRAILLE
+if ENABLE_CUPS_DRIVER
 pkgdriver_DATA += $(brldrvfiles)
+endif
 endif
 
 EXTRA_DIST += $(brldrvfiles)
@@ -142,9 +146,11 @@ brlppdcfiles = \
 	driver/common/fr-braille.po
 
 if ENABLE_BRAILLE
+if ENABLE_CUPS_DRIVER
 pkgppdc_DATA += $(brlppdcfiles)
 nodist_pkgppdc_DATA = \
 	$(GENERATED_DEFS)
+endif
 endif
 
 EXTRA_DIST += \
@@ -162,7 +168,9 @@ brlmimefiles = \
 	mime/braille.convs \
 	mime/braille.types
 if ENABLE_BRAILLE
+if ENABLE_CUPS_DRIVER
 pkgmime_DATA += $(brlmimefiles)
+endif
 endif
 
 EXTRA_DIST += \
@@ -172,12 +180,15 @@ EXTRA_DIST += \
 # Braille aux files
 # =================
 if ENABLE_BRAILLE
-pkgbrailledir = $(CUPS_DATADIR)/braille
+pkgbrailledir = $(BRAILLE_DATADIR)
 nodist_pkgbraille_SCRIPTS = \
+	filter/cups-braille.sh
+if ENABLE_CUPS_DRIVER
+nodist_pkgbraille_SCRIPTS += \
 	driver/index/indexv4.sh \
 	driver/index/indexv3.sh \
-	driver/index/index.sh \
-	filter/cups-braille.sh
+	driver/index/index.sh
+endif
 endif
 
 # ======================
@@ -191,10 +202,6 @@ endif
 
 if ENABLE_BRAILLE
 nodist_pkgfilter_SCRIPTS = \
-	driver/generic/brftoembosser \
-	driver/index/imageubrltoindexv3 \
-	driver/index/imageubrltoindexv4 \
-	driver/index/textbrftoindexv3 \
 	filter/imagetobrf \
 	filter/vectortopdf \
 	filter/vectortobrf \
@@ -202,6 +209,13 @@ nodist_pkgfilter_SCRIPTS = \
 	filter/brftopagedbrf \
 	filter/brftoubrl \
 	$(musicxmlscripts)
+if ENABLE_CUPS_DRIVER
+nodist_pkgfilter_SCRIPTS += \
+	driver/generic/brftoembosser \
+	driver/index/imageubrltoindexv3 \
+	driver/index/imageubrltoindexv4 \
+	driver/index/textbrftoindexv3
+endif
 endif
 
 distclean-local:
@@ -209,7 +223,9 @@ distclean-local:
 
 install-exec-hook:
 	$(INSTALL) -d -m 755 $(DESTDIR)$(pkgfilterdir)
+if ENABLE_CUPS_DRIVER
 	$(INSTALL) -d -m 755 $(DESTDIR)$(pkgbackenddir)
+endif
 if ENABLE_BRAILLE
 	$(LN_S) -f imagetobrf $(DESTDIR)$(pkgfilterdir)/imagetoubrl
 	$(LN_S) -f vectortopdf $(DESTDIR)$(pkgfilterdir)/svgtopdf
@@ -219,12 +235,16 @@ if ENABLE_BRAILLE
 	$(LN_S) -f vectortopdf $(DESTDIR)$(pkgfilterdir)/cgmtopdf
 	$(LN_S) -f vectortopdf $(DESTDIR)$(pkgfilterdir)/cmxtopdf
 	$(LN_S) -f vectortobrf $(DESTDIR)$(pkgfilterdir)/vectortoubrl
+if ENABLE_CUPS_DRIVER
 	$(LN_S) -f textbrftoindexv3 $(DESTDIR)$(pkgfilterdir)/textbrftoindexv4
+endif
 endif
 
 install-data-hook:
 if ENABLE_BRAILLE
+if ENABLE_CUPS_DRIVER
 	chmod 700 $(DESTDIR)/$(pkgbackenddir)/cups-brf
+endif
 endif
 
 
@@ -238,7 +258,9 @@ if ENABLE_BRAILLE
 	$(RM) $(DESTDIR)$(pkgfilterdir)/cgmtopdf
 	$(RM) $(DESTDIR)$(pkgfilterdir)/cmxtopdf
 	$(RM) $(DESTDIR)$(pkgfilterdir)/vectortoubrl
+if ENABLE_CUPS_DRIVER
 	$(RM) $(DESTDIR)$(pkgfilterdir)/textbrftoindexv4
+endif
 endif
 
 SUBDIRS =

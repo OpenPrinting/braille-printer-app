@@ -23,7 +23,7 @@ case $0 in
   *imagetoubrl*) OUTPUT_FORMAT=ubrl ;;
 esac
 
-. @CUPS_DATADIR@/braille/cups-braille.sh
+. @BRAILLE_DATADIR@/cups-braille.sh
 
 checkTool convert imagemagick "embossing images"
 
