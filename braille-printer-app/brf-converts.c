@@ -229,7 +229,7 @@ brf_spooling_conversion_t converts[] =
     },
     {
         "image/vnd.microsoft.icon",
-        "application/vnd.cups-brff",
+        "application/vnd.cups-brf",
             {cfFilterExternal, &imagetobrf_filter, "imagetobrf"}
     },
     {
