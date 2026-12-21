@@ -197,6 +197,8 @@ PKG_CHECK_EXISTS([liblouis], [
 AM_CONDITIONAL(ENABLE_BRAILLE, test "x$enable_braille" = xyes)
 AC_SUBST(TABLESDIR)
 
+PKG_CHECK_MODULES([LIBLOUIS], [liblouis >= 3.13])
+
 PKG_CHECK_MODULES([LIBLOUISUTDML], [liblouisutdml], [
 	AC_DEFINE([HAVE_LIBLOUISUTDML], [1], [Define to 1 if you have the liblouisutdml library.])
 ])
