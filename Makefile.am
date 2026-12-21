@@ -29,6 +29,7 @@ bin_PROGRAMS = brf-printer-app
 brf_printer_app_SOURCES = \
 	braille-printer-app/brf-printer-app.c \
 	braille-printer-app/brf-converts.c \
+	braille-printer-app/brf-image.c \
 	braille-printer-app/brf-text.c \
 	braille-printer-app/generic-brf.c
 

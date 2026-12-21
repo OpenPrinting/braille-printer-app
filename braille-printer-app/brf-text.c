@@ -11,6 +11,7 @@
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <unistd.h>
 
 #include <liblouis/liblouis.h>
@@ -22,7 +23,7 @@
 #define BRF_HW_MARGIN 1000
 
 // North American Braille ASCII, indexed by the dot pattern (dot 1 = bit 0)
-static const char brf_ascii[64] =
+const char brf_ascii[64] =
   " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
 
 // liblouis is not thread-safe, and PAPPL runs jobs of different printers
@@ -49,7 +50,7 @@ typedef struct brf_text_s		// Text layout state
 // 'brf_get_option()' - Get a job option, or the printer default.
 //
 
-static const char *			// O - Value or `NULL`
+const char *				// O - Value or `NULL`
 brf_get_option(pappl_job_t *job,	// I - Job
                ipp_t       *driver_attrs,// I - Driver attributes
                const char  *name,	// I - Option name
@@ -87,7 +88,7 @@ brf_get_option(pappl_job_t *job,	// I - Job
 }
 
 
-static int				// O - Integer value
+int					// O - Integer value
 brf_get_int(pappl_job_t *job, ipp_t *driver_attrs, const char *name, int defval)
 {
   char	buffer[256];			// Value
@@ -572,9 +573,9 @@ brf_text_filter(
     }
   }
 
-  if (brf_get_option(job, driver_attrs, "SendFF", value, sizeof(value)) && !strcmp(value, "True"))
+  if (brf_get_option(job, driver_attrs, "SendFF", value, sizeof(value)) && !strcasecmp(value, "True"))
     brf_write(&t, "\f", 1);
-  if (brf_get_option(job, driver_attrs, "SendSUB", value, sizeof(value)) && !strcmp(value, "True"))
+  if (brf_get_option(job, driver_attrs, "SendSUB", value, sizeof(value)) && !strcasecmp(value, "True"))
     brf_write(&t, "\032", 1);
 
   papplDeviceFlush(device);

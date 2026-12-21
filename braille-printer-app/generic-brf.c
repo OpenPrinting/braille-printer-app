@@ -18,11 +18,8 @@
 
 static bool brf_gen_printfile(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device);
 static bool brf_gen_rendjob(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device);
-static bool brf_gen_rendpage(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device, unsigned page);
 static bool brf_gen_rstartjob(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device);
-static bool brf_gen_rstartpage(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device, unsigned page);
 static bool brf_gen_status(pappl_printer_t *printer);
-static bool brf_gen_rwriteline(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device, unsigned y, const unsigned char *line);
 
 static const char *const brf_gen_media[] =
     { // Supported media sizes for Generic BRF printers
@@ -50,10 +47,10 @@ brf_gen(
 {
   driver_data->printfile_cb = brf_gen_printfile;
   driver_data->rendjob_cb = brf_gen_rendjob;
-  driver_data->rendpage_cb = brf_gen_rendpage;
+  driver_data->rendpage_cb = brf_image_end_page;
   driver_data->rstartjob_cb = brf_gen_rstartjob;
-  driver_data->rstartpage_cb = brf_gen_rstartpage;
-  driver_data->rwriteline_cb = brf_gen_rwriteline;
+  driver_data->rstartpage_cb = brf_image_start_page;
+  driver_data->rwriteline_cb = brf_image_write_line;
   driver_data->status_cb = brf_gen_status;
   driver_data->format = brf_MIMETYPE;
 
@@ -142,22 +139,6 @@ brf_gen_rendjob(
   return (true);
 }
 
-// 'Brf_generic_rendpage()' - End a page.
-
-static bool // O - `true` on success, `false` on failure
-brf_gen_rendpage(
-    pappl_job_t *job,            // I - Job
-    pappl_pr_options_t *options, // I - Job options
-    pappl_device_t *device,      // I - Output device
-    unsigned page)               // I - Page number
-{
-  (void)job;
-  (void)options;
-  (void)device;
-
-  return (true);
-}
-
 // 'Brf_generic_rstartjob()' - Start a job.
 
 static bool // O - `true` on success, `false` on failure
@@ -169,44 +150,6 @@ brf_gen_rstartjob(
   (void)job;
   (void)options;
   (void)device;
-
-  return (true);
-}
-
-// 'brf_gen_rwriteline()' - Write a raster line.
-
-static bool // O - `true` on success, `false` on failure
-brf_gen_rwriteline(
-    pappl_job_t *job,            // I - Job
-    pappl_pr_options_t *options, // I - Job options
-    pappl_device_t *device,      // I - Output device
-    unsigned y,                  // I - Line number
-    const unsigned char *line)   // I - Line
-{
-  (void)job;
-  (void)options;
-  (void)device;
-  (void)y;
-  (void)line;
-
-  papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "brf_gen_rwriteline shouldn't be getting called!?");
-
-  return (true);
-}
-
-// 'Brf_generic_rstartpage()' - Start a page.
-
-static bool // O - `true` on success, `false` on failure
-brf_gen_rstartpage(
-    pappl_job_t *job,            // I - Job
-    pappl_pr_options_t *options, // I - Job options
-    pappl_device_t *device,      // I - Output device
-    unsigned page)               // I - Page number
-{
-  (void)job;
-  (void)options;
-  (void)device;
-  (void)page;
 
   return (true);
 }

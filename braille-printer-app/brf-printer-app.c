@@ -227,7 +227,7 @@ driver_cb(
   // Color values...
   data->color_supported = PAPPL_COLOR_MODE_AUTO | PAPPL_COLOR_MODE_MONOCHROME;
   data->color_default = PAPPL_COLOR_MODE_MONOCHROME;
-  data->raster_types = PAPPL_PWG_RASTER_TYPE_BLACK_1;
+  data->raster_types = PAPPL_PWG_RASTER_TYPE_BLACK_8;
 
   if (*attrs == NULL)
     *attrs = ippNew();
@@ -321,6 +321,7 @@ driver_cb(
   data->vendor[data->num_vendor++] = "Edge";
   ippAddString(*attrs, IPP_TAG_PRINTER, IPP_TAG_TEXT, "Edge-default", NULL,"Canny");
 
+  data->vendor[data->num_vendor++] = "mirror";
   ippAddBoolean(*attrs, IPP_TAG_PRINTER, "mirror-default", 0);
 
   ippAddBoolean(*attrs, IPP_TAG_PRINTER, "fitplot-default", 1);
@@ -364,9 +365,11 @@ void BRFSetup(pappl_system_t *system, brf_printer_app_global_data_t *global_data
   // Plain text is translated natively with liblouis
   papplSystemAddMIMEFilter(system, "text/plain", brf_MIMETYPE, brf_text_filter, global_data);
 
+  // JPEG and PNG images are decoded by PAPPL and embossed by the raster
+  // callbacks of the driver
   for (int i = 0; converts[i].srctype != NULL; i++)
   {
-    if (strcmp(converts[i].srctype, "text/plain"))
+    if (strcmp(converts[i].srctype, "text/plain") && strcmp(converts[i].srctype, "image/jpeg") && strcmp(converts[i].srctype, "image/png"))
       papplSystemAddMIMEFilter(system, converts[i].srctype, brf_MIMETYPE, BRFFilterCB, global_data);
   }
 }
