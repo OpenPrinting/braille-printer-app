@@ -204,6 +204,17 @@ nodist_pkgfilter_SCRIPTS = \
 	$(musicxmlscripts)
 endif
 
+# =====
+# Tests
+# =====
+TESTS =
+if ENABLE_BRAILLE
+TESTS += tests/number-options.sh
+endif
+
+EXTRA_DIST += \
+	tests/number-options.sh
+
 distclean-local:
 	rm -rf *.cache *~
 

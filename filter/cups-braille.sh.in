@@ -60,8 +60,8 @@ getOptionNumber () {
   VALUE=$(getOption $OPTION)
   VALUE=${VALUE#Custom.}
   case "$VALUE" in
-    [0-9]*) ;;
-    *) printf "ERROR: Option $OPTION must be a number, got '%s'\n" "$VALUE" >&2
+    ''|.*|*.*.*|*[!0-9.]*)
+       printf "ERROR: Option $OPTION must be a number, got '%s'\n" "$VALUE" >&2
        exit 1
        ;;
   esac
