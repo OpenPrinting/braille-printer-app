@@ -361,9 +361,13 @@ driver_cb(
 
 void BRFSetup(pappl_system_t *system, brf_printer_app_global_data_t *global_data)
 {
+  // Plain text is translated natively with liblouis
+  papplSystemAddMIMEFilter(system, "text/plain", brf_MIMETYPE, brf_text_filter, global_data);
+
   for (int i = 0; converts[i].srctype != NULL; i++)
   {
-    papplSystemAddMIMEFilter(system, converts[i].srctype, brf_MIMETYPE, BRFFilterCB, global_data);
+    if (strcmp(converts[i].srctype, "text/plain"))
+      papplSystemAddMIMEFilter(system, converts[i].srctype, brf_MIMETYPE, BRFFilterCB, global_data);
   }
 }
 
@@ -821,21 +825,24 @@ BRFFilterCB(
   filter_data->final_content_type = strdup(brf_MIMETYPE);
 
   // Progress with filters until the brf type
-  while (strcmp(currentFormat, brf_MIMETYPE) != 0)
+  // Follow the conversions from the input format until we get BRF; the
+  // image and vector filters produce BRF labelled image/vnd.cups-brf
+  for (int steps = 0; strcmp(currentFormat, brf_MIMETYPE) != 0 && strcmp(currentFormat, "image/vnd.cups-brf") != 0; steps++)
   {
-    for (int i = 0; converts[i].srctype != NULL; i++)
+    conversion = NULL;
+    for (int i = 0; steps < 4 && converts[i].srctype != NULL; i++)
     {
-      conversion = &converts[i];
-      // Compare source type with informat
-      if (strcmp(conversion->srctype, informat) == 0)
+      // This application only drives BRF embossers, skip the UBRL conversions
+      if (strcmp(converts[i].srctype, currentFormat) == 0 && strstr(converts[i].dsttype, "ubrl") == NULL)
       {
-        break; // Exit the loop when a match is found
+        conversion = &converts[i];
+        break;
       }
     }
 
     if (conversion == NULL)
     {
-      papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "No pre-filter found for input format %s", informat);
+      papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "No pre-filter found for input format %s", currentFormat);
       close(fd);
       return false;
     }

@@ -84,7 +84,7 @@ brf_gen(
   driver_data->type[0] = "stationery";
 
   papplCopyString(driver_data->media_default.source, "tray-1", sizeof(driver_data->media_default.source));
-  papplCopyString(driver_data->media_default.type, "labels", sizeof(driver_data->media_default.type));
+  papplCopyString(driver_data->media_default.type, "stationery", sizeof(driver_data->media_default.type));
   driver_data->media_ready[0] = driver_data->media_default;
 
   return (true);

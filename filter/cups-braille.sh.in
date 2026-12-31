@@ -322,6 +322,13 @@ getOptionLibLouis () {
 
   LOCALE=${LANG%@*}
   LOCALE=${LOCALE%.*}
+  case "$LOCALE" in
+    ""|C|POSIX)
+      # e.g. a Printer Application started without a locale
+      printf "WARNING: No locale set, using en_US to pick braille tables\n" >&2
+      LOCALE=en_US
+      ;;
+  esac
   LANGUAGE=${LOCALE%_*}
   COUNTRY=${LOCALE#*_}
   LOUIS_LOCALE=$LANGUAGE-$COUNTRY
