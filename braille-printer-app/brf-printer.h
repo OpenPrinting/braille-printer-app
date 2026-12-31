@@ -44,3 +44,13 @@ typedef struct brf_print_filter_function_data_s
 } brf_print_filter_function_data_t;
 
 extern brf_spooling_conversion_t converts[];
+
+extern bool brf_text_filter(pappl_job_t *job, pappl_device_t *device, void *cbdata);
+
+extern const char brf_ascii[64];
+extern const char *brf_get_option(pappl_job_t *job, ipp_t *driver_attrs, const char *name, char *buffer, size_t bufsize);
+extern int brf_get_int(pappl_job_t *job, ipp_t *driver_attrs, const char *name, int defval);
+
+extern bool brf_image_start_page(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device, unsigned page);
+extern bool brf_image_write_line(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device, unsigned y, const unsigned char *line);
+extern bool brf_image_end_page(pappl_job_t *job, pappl_pr_options_t *options, pappl_device_t *device, unsigned page);
