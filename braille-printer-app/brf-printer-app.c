@@ -668,13 +668,13 @@ BRFFilterCB(
   // brf_job_data_t * job_data;
   const char *informat;
   const char *filename;                  // Input filename
-  int fd;                                // Input file descriptor
+  int fd = -1;                           // Input file descriptor
   brf_spooling_conversion_t *conversion = NULL; // Spooling conversion to use for pre-filtering
   cf_filter_filter_in_chain_t *print;
   brf_print_filter_function_data_t *print_params;
   cf_filter_data_t *filter_data;
   cups_array_t *chain;
-  int nullfd; // File descriptor for /dev/null
+  int nullfd = -1; // File descriptor for /dev/null
   char paramstr[1024];
   char buf[1024];
 
@@ -756,7 +756,7 @@ BRFFilterCB(
   if (!filter_data->printer)
   {
     papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Failed to allocate memory for printer name");
-    return false;
+    goto cleanup;
   }
 
   filter_data->job_id = papplJobGetID(job);
@@ -764,14 +764,14 @@ BRFFilterCB(
   if (!filter_data->job_user)
   {
     papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Failed to allocate memory for job user");
-    return false;
+    goto cleanup;
   }
 
   filter_data->job_title = strdup(papplJobGetName(job));
   if (!filter_data->job_title)
   {
     papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Failed to allocate memory for job title");
-    return false;
+    goto cleanup;
   }
 
   papplLogJob(job, PAPPL_LOGLEVEL_DEBUG, "Job ID: %d, Job User: %s, Job Title: %s",
@@ -803,7 +803,7 @@ BRFFilterCB(
   if ((fd = open(filename, O_RDONLY)) < 0)
   {
     papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Unable to open input file '%s': %s", filename, strerror(errno));
-    return false;
+    goto cleanup;
   }
 
   papplLogJob(job, PAPPL_LOGLEVEL_DEBUG, "Input file opened successfully");
@@ -837,8 +837,7 @@ BRFFilterCB(
     if (conversion == NULL)
     {
       papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "No pre-filter found for format %s (input format %s)", currentFormat, informat);
-      close(fd);
-      return false;
+      goto cleanup;
     }
     papplLogJob(job, PAPPL_LOGLEVEL_DEBUG, "Using spooling conversion from %s to %s", conversion->srctype, conversion->dsttype);
 
@@ -853,16 +852,14 @@ BRFFilterCB(
   if (!print)
   {
     papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Failed to allocate memory for print filter");
-    close(fd);
-    return false;
+    goto cleanup;
   }
 
   print_params = (brf_print_filter_function_data_t *)calloc(1, sizeof(brf_print_filter_function_data_t));
   if (!print_params)
   {
     papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Failed to allocate memory for print_params");
-    close(fd);
-    return false;
+    goto cleanup;
   }
 
   print_params->device = device;
@@ -880,6 +877,11 @@ BRFFilterCB(
   // Fire up the filter functions
   papplJobSetImpressions(job, 1);
   nullfd = open("/dev/null", O_RDWR);
+  if (nullfd < 0)
+  {
+    papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "Unable to open /dev/null: %s", strerror(errno));
+    goto cleanup;
+  }
 
   if (cfFilterChain(fd, nullfd, 1, filter_data, chain) == 0)
   {
@@ -891,10 +893,24 @@ BRFFilterCB(
     papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "cfFilterChain() failed");
   }
 
+cleanup:
   papplJobDeletePrintOptions(job_options);
-
-  close(fd);
-  close(nullfd);
+  if (fd >= 0)
+    close(fd);
+  if (nullfd >= 0)
+    close(nullfd);
+  cupsArrayDelete(chain);
+  free(print_params);
+  free(print);
+  if (filter_data)
+  {
+    free(filter_data->printer);
+    free(filter_data->job_user);
+    free(filter_data->job_title);
+    free(filter_data->content_type);
+    free(filter_data->final_content_type);
+    free(filter_data);
+  }
   return ret;
 }
 
