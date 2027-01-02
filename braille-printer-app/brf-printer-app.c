@@ -668,13 +668,13 @@ BRFFilterCB(
   // brf_job_data_t * job_data;
   const char *informat;
   const char *filename;                  // Input filename
-  int fd = -1;                                // Input file descriptor
+  int fd = -1;                           // Input file descriptor
   brf_spooling_conversion_t *conversion = NULL; // Spooling conversion to use for pre-filtering
   cf_filter_filter_in_chain_t *print;
   brf_print_filter_function_data_t *print_params;
   cf_filter_data_t *filter_data;
   cups_array_t *chain;
-  int nullfd; // File descriptor for /dev/null
+  int nullfd = -1; // File descriptor for /dev/null
   char paramstr[1024];
   char buf[1024];
 
