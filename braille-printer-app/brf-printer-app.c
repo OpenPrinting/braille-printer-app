@@ -823,19 +823,20 @@ BRFFilterCB(
   // Progress with filters until the brf type
   while (strcmp(currentFormat, brf_MIMETYPE) != 0)
   {
+    conversion = NULL;
     for (int i = 0; converts[i].srctype != NULL; i++)
     {
-      conversion = &converts[i];
-      // Compare source type with informat
-      if (strcmp(conversion->srctype, informat) == 0)
+      // Compare source type with currentFormat
+      if (strcmp(converts[i].srctype, currentFormat) == 0)
       {
+        conversion = &converts[i];
         break; // Exit the loop when a match is found
       }
     }
 
     if (conversion == NULL)
     {
-      papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "No pre-filter found for input format %s", informat);
+      papplLogJob(job, PAPPL_LOGLEVEL_ERROR, "No pre-filter found for format %s (input format %s)", currentFormat, informat);
       close(fd);
       return false;
     }
