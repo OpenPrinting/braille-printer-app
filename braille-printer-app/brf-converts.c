@@ -229,7 +229,7 @@ brf_spooling_conversion_t converts[] =
     },
     {
         "image/vnd.microsoft.icon",
-        "application/vnd.cups-brff",
+        "application/vnd.cups-brf",
             {cfFilterExternal, &imagetobrf_filter, "imagetobrf"}
     },
     {
@@ -410,12 +410,12 @@ brf_spooling_conversion_t converts[] =
 
     {
         "image/vnd.cups-pdf",
-        "image/vnd.cups-brf",
+        "application/vnd.cups-brf",
             {cfFilterExternal, &vectortobrf_filter, "vectortobrf"}
     },
     {
         "image/vnd.cups-pdf",
-        "image/vnd.cups-ubrl",
+        "application/vnd.cups-ubrl",
             {cfFilterExternal, &vectortoubrl_filter, "vectortoubrl"}
     },
 
